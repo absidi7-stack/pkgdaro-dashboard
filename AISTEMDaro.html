@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Quick Win RPM — PPD Daro 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        :root {
+            --blue: #1a56a0;
+            --blue-light: #e6f1fb;
+            --blue-dark: #0c447c;
+            --green: #10b981;
+            --green-light: #ecfdf5;
+            --amber: #f59e0b;
+            --amber-light: #fffbeb;
+            --red: #ef4444;
+            --red-light: #fef2f2;
+            --gray: #f9fafb;
+            --border: #e5e7eb;
+            --text: #111827;
+            --text2: #4b5563;
+            --text3: #9ca3af;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font: 'Plus Jakarta Sans', sans-serif;
+            --mono: 'DM Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+        /* Header Section */
+        .header { 
+            background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%); 
+            border-radius: var(--radius); 
+            padding: 32px; 
+            margin-bottom: 24px; 
+            color: #fff; 
+            position: relative; 
+            box-shadow: 0 10px 25px -5px rgba(26, 86, 160, 0.2);
+            overflow: hidden;
+        }
+        .header-top { font-size: 12px; font-weight: 700; opacity: 0.8; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.02em; }
+        .header p { font-size: 15px; opacity: 0.85; max-width: 600px; }
+        
+        .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+        .badge { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 500; backdrop-filter: blur(4px); display: flex; align-items: center; gap: 6px; text-decoration: none; color: white; transition: 0.2s; cursor: pointer; }
+        .badge-link:hover { background: rgba(255, 255, 255, 0.25); transform: translateY(-2px); }
+
+        /* Edit Button */
+        .edit-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+            z-index: 10;
+        }
+        .edit-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Metrics Grid */
+        .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .metric { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: all 0.3s ease; }
+        .metric-ico { font-size: 24px; margin-bottom: 12px; width: 44px; height: 44px; background: var(--gray); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .metric-label { font-size: 12px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+        .metric-val { font-size: 24px; font-weight: 700; color: var(--text); }
+        .metric-val-small { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; display: block; margin-top: 5px; min-height: 36px; }
+        .metric-sub { font-size: 11px; color: var(--text3); margin-top: 4px; font-weight: 500; }
+
+        /* Tabs Navigation */
+        .tabs { display: flex; gap: 8px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; }
+        .tab { padding: 10px 20px; border-radius: 100px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text2); background: transparent; transition: all 0.2s; white-space: nowrap; border: 1px solid transparent; }
+        .tab.active { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(26, 86, 160, 0.2); }
+
+        /* Cards */
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; }
+        .card-title { font-size: 14px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+        /* Table */
+        .table-container { width: 100%; overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { text-align: left; background: var(--gray); padding: 14px 16px; font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+
+        .pill { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+        .p-green { background: var(--green-light); color: #065f46; }
+        .p-amber { background: var(--amber-light); color: #92400e; }
+        .p-gray { background: var(--gray); color: var(--text2); }
+
+        .plan-step { margin-bottom: 20px; padding-left: 16px; border-left: 3px solid var(--blue); }
+        .plan-step h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--blue-dark); }
+        .plan-step li { font-size: 13px; color: var(--text2); margin-bottom: 6px; list-style: none; position: relative; padding-left: 15px;}
+        .plan-step li::before { content: '•'; position: absolute; left: 0; color: var(--blue); }
+
+        .team-grid { display: flex; flex-direction: column; gap: 12px; }
+        .member { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+        .avatar { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; flex-shrink: 0; font-size: 16px; }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .live-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
+
+        @media (max-width: 768px) {
+            .metrics { grid-template-columns: repeat(2, 1fr); }
+            .grid-2 { grid-template-columns: 1fr; }
+            .edit-btn {
+                position: relative;
+                top: auto;
+                right: auto;
+                display: inline-flex;
+                margin-top: 16px;
+                width: fit-content;
+            }
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center;
+            z-index: 100;
+        }
+        .app-login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999;
+        }
+        .modal-card {
+            background: var(--card); padding: 24px; border-radius: var(--radius);
+            width: 90%; max-width: 340px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .modal-card h3 { font-size: 18px; color: var(--blue-dark); margin-bottom: 0px; }
+        .modal-card p { font-size: 13px; color: var(--text2); margin-bottom: 8px; line-height: 1.4; }
+        .modal-card input {
+            padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+            font-family: var(--font); font-size: 14px;
+        }
+        .modal-card input:focus { outline: none; border-color: var(--blue); }
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+        .btn-cancel { padding: 8px 16px; border: 1px solid var(--border); background: var(--gray); border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--text2); font-size: 13px; }
+        .btn-submit { padding: 8px 16px; border: none; background: var(--blue); border-radius: 8px; cursor: pointer; font-weight: 600; color: white; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<!-- Main Dashboard Login -->
+<div id="app-login" class="app-login-overlay">
+    <div class="modal-card">
+        <h3>Log Masuk Dashboard</h3>
+        <p>Sila masukkan ID dan Kata Laluan untuk mengakses Dashboard Quick Win.</p>
+        <input type="text" id="main-auth-id" placeholder="ID Pengguna" />
+        <input type="password" id="main-auth-pass" placeholder="Kata Laluan" />
+        <div id="main-auth-error" style="color: var(--red); font-size: 12px; display: none; font-weight: 600;">⚠️ ID atau Kata Laluan tidak sah!</div>
+        <div class="modal-actions">
+            <button class="btn-submit" onclick="handleMainLogin()" style="width: 100%;">Log Masuk</button>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Content (Hidden Initially) -->
+<div id="dashboard-content" style="display: none;">
+    <div class="container">
+        <header class="header">
+            <a href="#" onclick="showLoginModal(event)" class="edit-btn">
+                ✏️ Edit Data
+            </a>
+            <div class="header-top"><span class="live-dot"></span></div>
+            <h1>AI dalam PdP STEM: Quick Win</h1>
+            <p>Inisiatif pemerkasaan kompetensi digital guru STEM Daerah Daro di bawah Teras Strategik 3 RPM 2026.</p>
+            <div class="badge-row">
+                <div class="badge">📅 Jun – Ogos 2026</div>
+                <div class="badge">📍 PKG Daro</div>
+                <div class="badge" id="budget-badge">💰 RM 3,130.35</div>
+                <a href="https://drive.google.com/file/d/1lo8BNc-q3oD-LFQFs9HAtvOD3sOLqWOw/view?usp=drive_link" target="_blank" class="badge badge-link" style="background: var(--amber); border-color: transparent;">🗂️ Slide SLU</a>
+            </div>
+        </header>
+
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-ico">👥</div>
+                <div class="metric-label">Peserta Terlibat</div>
+                <div class="metric-val" id="met-peserta">64</div>
+                <div class="metric-sub">Sasaran Guru STEM</div>
+            </div>
+            <div class="metric">
+                <div class="metric-ico">🚩</div>
+                <div class="metric-label">Fasa Semasa</div>
+                <div class="metric-val-small" id="met-fasa">Memuatkan...</div>
+                <div class="metric-sub" id="met-fasa-sub">Status: -</div>
+            </div>
+            <div class="metric">
+                <div class="metric-ico">📊</div>
+                <div class="metric-label">Peruntukan</div>
+                <div class="metric-val" id="met-bajet">RM 3.1k</div>
+                <div class="metric-sub">Anggaran Keseluruhan</div>
+            </div>
+            <div class="metric">
+                <div class="metric-ico">🚀</div>
+                <div class="metric-label">Status Data</div>
+                <div class="metric-val" id="met-status-text">...</div>
+                <div class="metric-sub" id="met-status-sub">Connecting...</div>
+            </div>
+        </div>
+
+        <nav class="tabs">
+            <button class="tab active" onclick="showTab(0, this)">📅 Jadual & Fasa</button>
+            <button class="tab" onclick="showTab(1, this)">📝 Pelan Tindakan</button>
+            <button class="tab" onclick="showTab(2, this)">🎯 KPI & Alat AI</button>
+            <button class="tab" onclick="showTab(3, this)">👥 Jawatankuasa</button>
+            <button class="tab" onclick="showTab(4, this)">💸 Kewangan</button>
+        </nav>
+
+        <div id="tab-0" class="tab-content">
+            <div class="card">
+                <div class="card-title">📋 Jadual Pelaksanaan</div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Fasa</th><th>Aktiviti & Program</th><th>Tarikh</th><th>Status</th><th>Hadir</th></tr></thead>
+                        <tbody id="fasa-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-1" class="tab-content" style="display:none">
+            <div class="card">
+                <div class="card-title">🚀 Pelan Tindakan Quick Win 2026</div>
+                <div class="grid-2">
+                    <div>
+                        <div class="plan-step">
+                            <h3>Fasa 1: Perancangan & Persediaan (Mei - Jun)</h3>
+                            <ul>
+                                <li>Penubuhan Jawatankuasa Induk & Pelaksana.</li>
+                                <li>Penyediaan kertas kerja dan kelulusan peruntukan (OS21000 & OS29000).</li>
+                                <li>Taklimat penyelarasan bersama barisan Fasilitator dan SISC+.</li>
+                            </ul>
+                        </div>
+                        <div class="plan-step">
+                            <h3>Fasa 2: Latihan & Bengkel (Jun 2026)</h3>
+                            <ul id="dynamic-bengkel-list">
+                                <li>Memuatkan senarai bengkel...</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="plan-step">
+                            <h3>Fasa 3: Pelaksanaan & Bimbingan (Julai)</h3>
+                            <ul>
+                                <li>Penghasilan RPH berintegrasikan AI oleh setiap peserta.</li>
+                                <li>Pembinaan dan penggunaan Bahan Bantu Mengajar (BBM) berasaskan AI.</li>
+                                <li>Bimbingan berterusan (Coaching & Mentoring) di lapangan oleh Pegawai SISC+ dan fasilitator.</li>
+                            </ul>
+                        </div>
+                        <div class="plan-step">
+                            <h3>Fasa 4: Penilaian & Pelaporan (Ogos)</h3>
+                            <ul>
+                                <li>Pemantauan impak PdP di sekolah-sekolah terpilih sekitar Daro.</li>
+                                <li>Pengumpulan RPH dan BBM sebagai eviden keberkesanan.</li>
+                                <li>Penyediaan Laporan Post-Mortem dan majlis penutupan program.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-2" class="tab-content" style="display:none">
+            <div class="grid-2">
+                <div class="card"><div class="card-title">🎯 KPI Utama</div><div id="kpi-list"></div></div>
+                <div class="card"><div class="card-title">🤖 Alat AI</div><div id="ai-tools" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
+            </div>
+        </div>
+
+        <div id="tab-3" class="tab-content" style="display:none">
+            <div class="grid-2">
+                <div class="card"><div class="card-title">🏛️ Jawatankuasa Induk</div><div id="team-induk" class="team-grid"></div></div>
+                <div class="card"><div class="card-title">🎙️ Fasilitator</div><div id="team-fasilitator" class="team-grid"></div></div>
+            </div>
+        </div>
+
+        <div id="tab-4" class="tab-content" style="display:none">
+            <div class="grid-2">
+                <div class="card"><div class="card-title">💰 Baki Kewangan</div><div id="fin-table"></div></div>
+                <div class="card"><div class="card-title">📊 Carta</div><div style="height:250px"><canvas id="financeChart"></canvas></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Login Modal for Edit Data -->
+<div id="login-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h3>Pengesahan Keselamatan</h3>
+        <p>Sila masukkan ID dan Kata Laluan untuk mengedit pangkalan data.</p>
+        <input type="text" id="auth-id" placeholder="ID Pengguna" />
+        <input type="password" id="auth-pass" placeholder="Kata Laluan" />
+        <div id="auth-error" style="color: var(--red); font-size: 12px; display: none; font-weight: 600;">⚠️ ID atau Kata Laluan tidak sah!</div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeLoginModal()">Batal</button>
+            <button class="btn-submit" onclick="handleLogin()">Log Masuk</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwhufQosdugohYN5Vj27gs6ELwEfCScCJMK55_o8fIbf5i1Te-eVGfnO_Z5K3waFBPh/exec";
+    
+    const DEFAULT_DATA = {
+        fasa: [
+            { bil: 1, aktiviti: 'Mesyuarat Penyelarasan', tarikh: '11 Jun 2026', status: 'Selesai', peserta: 0 },
+            { bil: 2, aktiviti: 'Bengkel Matematik', tarikh: '22 Jun 2026', status: 'Akan Datang', peserta: 0 },
+            { bil: 3, aktiviti: 'Bengkel Sains', tarikh: '23 Jun 2026', status: 'Akan Datang', peserta: 0 },
+            { bil: 4, aktiviti: 'Bengkel RBT', tarikh: '24 Jun 2026', status: 'Akan Datang', peserta: 0 },
+            { bil: 5, aktiviti: 'Bengkel ASK', tarikh: '25 Jun 2026', status: 'Akan Datang', peserta: 0 }
+        ],
+        finance: [
+            { butiran: 'OS21000 (Perjalanan)', amaun: 2030.35 },
+            { butiran: 'OS29000 (Perkhidmatan)', amaun: 1100.00 }
+        ],
+        kpi: [
+            { label: 'Guru STEM Dilatih', target: '64 Orang', progress: 0 },
+            { label: 'Penghasilan RPH AI', target: '100% Peserta', progress: 0 },
+            { label: 'Penghasilan BBM AI', target: '100% Peserta', progress: 0 }
+        ],
+        induk: [
+            { name: 'Mohd Yusri Azhar Bin Abdullah', role: 'Pengerusi', color: '#1e3a8a' },
+            { name: 'Nancy anak Ngumbang', role: 'Timbalan Pengerusi', color: '#1e40af' },
+            { name: 'Ayub bin Hassim', role: 'Timbalan Pengerusi', color: '#1e40af' },
+            { name: 'Abu Bakar Sidi Bin Mohamed Rashid', role: 'Setiausaha', color: '#2563eb' },
+            { name: 'Hajibah Binti Kabir', role: 'Bendahari', color: '#3b82f6' }
+        ],
+        fasilitator: [
+            { name: 'Abu Bakar Sidi Bin Mohamed Rashid', role: 'Pembimbing (Sektor Pembelajaran)', color: '#10b981' },
+            { name: 'Muna Zakiah Binti Salleh', role: 'Pembimbing (Sektor Perancangan)', color: '#059669' },
+            { name: 'Rivelino Don Anak Junggai', role: 'SISC+ Matematik', color: '#047857' },
+            { name: 'Mohd Zulfadli Bin Seddek', role: 'SISC+ Sains', color: '#047857' },
+            { name: 'Dzulkarnain Bin Ali Yusop', role: 'GPGD Google', color: '#ea4335' },
+            { name: 'Khairul Azlan bin Mohd Faizul', role: 'GPGD Microsoft', color: '#00a4ef' },
+            { name: 'Mohd Adri Bin Maili', role: 'GPGD Apple', color: '#555555' },
+            { name: 'Leslie Anak Siba', role: 'Guru Jauhari Digital / GCT', color: '#ea4335' },
+            { name: 'Selasiah Binti Kassim', role: 'Guru Jauhari Digital / MCE', color: '#00a4ef' }
+        ],
+        tools: ['ChatGPT', 'Copilot', 'Canva AI', 'Gemini', 'Google Classroom']
+    };
+
+    let chartObj = null;
+
+    // Main Dashboard Login Logic
+    function handleMainLogin() {
+        const id = document.getElementById('main-auth-id').value;
+        const pass = document.getElementById('main-auth-pass').value;
+        
+        if (id === 'ppddaro' && pass === 'password123') {
+            document.getElementById('app-login').style.display = 'none';
+            document.getElementById('dashboard-content').style.display = 'block';
+            fetchData(); // Load data only after successful login
+        } else {
+            document.getElementById('main-auth-error').style.display = 'block';
+        }
+    }
+
+    // Allow pressing "Enter" to submit main login
+    document.getElementById('main-auth-pass').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') handleMainLogin();
+    });
+
+    async function fetchData() {
+        const statusEl = document.getElementById('met-status-text');
+        const statusSub = document.getElementById('met-status-sub');
+        statusEl.textContent = "Menghubung...";
+        
+        try {
+            const response = await fetch(SCRIPT_URL);
+            const contentType = response.headers.get("content-type");
+            if (!response.ok || !contentType || !contentType.includes("application/json")) {
+                throw new Error("Invalid response");
+            }
+
+            const result = await response.json();
+            const combinedData = {
+                ...DEFAULT_DATA,
+                fasa: result.fasa && result.fasa.length > 0 ? result.fasa : DEFAULT_DATA.fasa,
+                finance: result.finance && result.finance.length > 0 ? result.finance : DEFAULT_DATA.finance
+            };
+            
+            renderUI(combinedData);
+            statusEl.textContent = "Aktif";
+            statusSub.textContent = "Successful ✅";
+        } catch (e) {
+            console.error("Fetch Error:", e);
+            statusEl.textContent = "Offline";
+            statusSub.textContent = "Gagal Sambung";
+            renderUI(DEFAULT_DATA);
+        }
+    }
+
+    function renderUI(d) {
+        const fasaList = document.getElementById('fasa-list');
+        fasaList.innerHTML = d.fasa.map(f => {
+            const status = (f.status || "").toLowerCase();
+            const pillClass = status === 'selesai' ? 'p-green' : (status === 'sedang jalan' ? 'p-amber' : 'p-gray');
+            return `
+                <tr>
+                    <td><b>F${f.bil || ''}</b></td>
+                    <td>${f.aktiviti || ''}</td>
+                    <td><code>${f.tarikh || ''}</code></td>
+                    <td><span class="pill ${pillClass}">${f.status || 'Akan Datang'}</span></td>
+                    <td style="font-weight:700; color:var(--blue)">${f.peserta || 0}</td>
+                </tr>
+            `;
+        }).join('');
+
+        const bengkelListEl = document.getElementById('dynamic-bengkel-list');
+        if (bengkelListEl) {
+            const senaraiBengkel = d.fasa.filter(f => f.aktiviti && !f.aktiviti.toLowerCase().includes('mesyuarat'));
+            if (senaraiBengkel.length > 0) {
+                bengkelListEl.innerHTML = senaraiBengkel.map(f => `<li>Pelaksanaan ${f.aktiviti}.</li>`).join('') + `<li>Pendedahan praktikal pengunaan alat AI (ChatGPT, Canva, Copilot) dalam PdP.</li>`;
+            }
+        }
+
+        const current = d.fasa.find(f => (f.status || "").toLowerCase() !== 'selesai') || d.fasa[d.fasa.length - 1];
+        document.getElementById('met-fasa').textContent = current ? (current.aktiviti || current.name) : "Program Tamat";
+        document.getElementById('met-fasa-sub').textContent = "Status: " + (current ? (current.status || "Aktif") : "Selesai");
+
+        const totalRM = d.finance.reduce((acc, f) => acc + (parseFloat(f.amaun || f.amount) || 0), 0);
+
+        document.getElementById('fin-table').innerHTML = `
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Butiran</th><th>Amaun (RM)</th></tr></thead>
+                    <tbody>
+                        ${d.finance.map(f => `<tr><td>${f.butiran || f.item}</td><td style="font-weight:700">RM ${parseFloat(f.amaun || f.amount).toFixed(2)}</td></tr>`).join('')}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background:var(--gray); font-weight:800">
+                            <td>JUMLAH BAKI</td>
+                            <td style="color:var(--blue)">RM ${totalRM.toFixed(2)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        `;
+
+        document.getElementById('kpi-list').innerHTML = d.kpi.map(k => `
+            <div style="margin-bottom:16px">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px">
+                    <span style="font-weight:600">${k.label}</span>
+                    <span style="color:var(--text2)">Sasaran: ${k.target}</span>
+                </div>
+                <div style="height:8px; background:var(--gray); border-radius:4px; overflow:hidden; border:1px solid var(--border)">
+                    <div style="height:100%; width:${k.progress}%; background:var(--blue); transition: width 1s ease"></div>
+                </div>
+            </div>
+        `).join('');
+
+        const renderTeam = (arr) => arr.map(m => `
+            <div class="member">
+                <div class="avatar" style="background:${m.color || '#1a56a0'}">${m.name.charAt(0)}</div>
+                <div class="member-info">
+                    <div style="font-weight:700; font-size:13px">${m.name}</div>
+                    <div style="font-size:11px; color:var(--text2)">${m.role}</div>
+                </div>
+            </div>
+        `).join('');
+        document.getElementById('team-induk').innerHTML = renderTeam(d.induk);
+        document.getElementById('team-fasilitator').innerHTML = renderTeam(d.fasilitator);
+
+        document.getElementById('ai-tools').innerHTML = d.tools.map(t => `<span class="pill p-gray" style="border:1px solid var(--border)">${t}</span>`).join('');
+
+        updateChart(d.finance);
+    }
+
+    function updateChart(finData) {
+        const ctx = document.getElementById('financeChart').getContext('2d');
+        if (chartObj) chartObj.destroy();
+        chartObj = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: finData.map(f => (f.butiran || f.item).split('(')[0].trim()),
+                datasets: [{ 
+                    data: finData.map(f => parseFloat(f.amaun || f.amount)), 
+                    backgroundColor: ['#1a56a0', '#10b981', '#f59e0b', '#ef4444'], 
+                    borderWidth: 0 
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                cutout: '70%' 
+            }
+        });
+    }
+
+    function showTab(idx, btn) {
+        document.querySelectorAll('.tab-content').forEach((c, i) => c.style.display = i === idx ? 'block' : 'none');
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    // Modal Authentication Functions for Edit Data
+    function showLoginModal(e) {
+        e.preventDefault();
+        document.getElementById('login-modal').style.display = 'flex';
+        document.getElementById('auth-id').value = '';
+        document.getElementById('auth-pass').value = '';
+        document.getElementById('auth-error').style.display = 'none';
+    }
+
+    function closeLoginModal() {
+        document.getElementById('login-modal').style.display = 'none';
+    }
+
+    function handleLogin() {
+        const id = document.getElementById('auth-id').value;
+        const pass = document.getElementById('auth-pass').value;
+        
+        if (id === 'ppddaro' && pass === 'password123') {
+            closeLoginModal();
+            window.open('https://docs.google.com/spreadsheets/d/1BVVi50C0HFG8mav0AIbUaLIv6qGwuVI9eZYwOEtWC9Y/edit?usp=sharing', '_blank');
+        } else {
+            document.getElementById('auth-error').style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>
